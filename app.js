@@ -63,7 +63,7 @@ const SUPABASE_URL =
     "https://xhtcszatnfmnqjtrjwhh.supabase.co";
 
 const SUPABASE_ANON_KEY =
-    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhodGNzemF0bmZtbnFqdHJqd2hoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEwMzE0MjUsImV4cCI6MjEwNjYwNzQyNX0.SiNVD3vDqt5sf_folcO1SKp9Hy46NMAIXI3fBT-Z0Kk";
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhodGNzemF0bmZtbnFqdHJqd2hoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEwMzE0MjUsImV4cCI6MjEwNjYwNzQyNX0.SiNVD3vDqt5sf_folcO1SKp9Hy46NMAIXI3fBT-Z0Kk";
 
 const supabaseClient =
     window.supabase.createClient(
@@ -108,9 +108,6 @@ const seatCount =
 
 const rsvpStatus =
     document.getElementById("rsvpStatus");
-
-const rsvpDeadlineNotice =
-    document.getElementById("rsvpDeadlineNotice");
 
 const partyInstructions =
     document.getElementById("partyInstructions");
@@ -285,11 +282,11 @@ async function sendGuestConfirmation(
                     `${currentGuest.firstName} ${currentGuest.lastName}`,
 
                 status,
-
+                
                 guest1: currentGuest.guest2 || "",
 
                 guest2: currentGuest.guest3 || "",
-
+                
                 email: currentGuest.email
 
             }
@@ -306,13 +303,13 @@ async function sendGuestConfirmation(
                 status,
 
                 decline_message: message || "No message provided.",
-
+                
                 email: currentGuest.email || "kkopitea7@gmail.com"
 
             }
             );
         }
-
+        
 
     } catch (error) {
 
@@ -423,7 +420,6 @@ function hideReservationSection() {
     guest1Text.textContent = "";
     seatCount.textContent = "";
     rsvpStatus.textContent = "";
-    hide(rsvpDeadlineNotice);
 }
 
 function hidePartySection() {
@@ -673,13 +669,9 @@ searchButton.addEventListener(
         // RSVP STATUS
         // =========================
 
-        const normalizedStatus =
-            (guest.rsvpStatus || "").trim().toLowerCase();
-
-        hide(rsvpDeadlineNotice);
-
         if (
-            normalizedStatus === "attending"
+            guest.rsvpStatus ===
+            "Attending"
         ) {
 
             rsvpStatus.textContent =
@@ -691,7 +683,8 @@ searchButton.addEventListener(
             updateConfirmedSeatDisplay();
 
         } else if (
-            normalizedStatus === "not attending"
+            guest.rsvpStatus ===
+            "Not Attending"
         ) {
 
             rsvpStatus.textContent =
@@ -705,15 +698,14 @@ searchButton.addEventListener(
 
         } else {
 
-            // Any status other than Attending or Not Attending
-            // is treated as an unanswered invitation.
             rsvpStatus.textContent =
-                "NO RESPONSE";
+                "AWAITING RESPONSE";
 
             show(rsvpStatus);
-            show(rsvpDeadlineNotice);
 
-            if (Number(guest.seats) === 1) {
+            if (
+                guest.seats === 1
+            ) {
 
                 seatCount.textContent =
                     "1 SEAT RESERVED";
@@ -732,7 +724,8 @@ searchButton.addEventListener(
         // =========================
 
         if (
-            normalizedStatus === "not attending"
+            guest.rsvpStatus ===
+            "Not Attending"
         ) {
 
             hideEmailSection();
@@ -747,7 +740,8 @@ searchButton.addEventListener(
         // =========================
 
         if (
-            normalizedStatus === "attending"
+            guest.rsvpStatus ===
+            "Attending"
         ) {
 
             hideEmailSection();
@@ -820,54 +814,95 @@ searchButton.addEventListener(
         }
 
         // =========================
-        // NO RESPONSE — READ ONLY
+        // AWAITING RESPONSE
         // =========================
 
-        // The RSVP deadline has passed. Do not show editable fields,
-        // email entry, remove controls, or RSVP action buttons.
-        hide(emailCard);
-        hide(actionButtons);
-        hide(confirmButton);
-        hide(declineButton);
-        hide(emailConfirmationNotice);
-        hide(rsvpError);
+        show(emailCard);
+        updateStepNumbers();
 
-        hide(guest1Input);
-        hide(guest2Input);
-        hide(removeGuest2);
-        hide(removeGuest3);
+        emailInput.value =
+            guest.email || "";
 
-        // Show the party card only when additional guest names
-        // are already recorded in the reservation.
-        const hasGuest2 =
-            Boolean((guest.guest2 || "").trim());
+        // =========================
+        // PARTY
+        // =========================
 
-        const hasGuest3 =
-            Boolean((guest.guest3 || "").trim());
-
-        if (hasGuest2 || hasGuest3) {
+        if (
+            guest.seats >= 2
+        ) {
 
             show(partyCard);
+            updateStepNumbers();
 
-            partyInstructions.textContent =
-                "The following guest(s) are included in your reservation.";
-
+            if(guest.guest2 || guest.guest3){
+                partyInstructions.textContent =
+                    "Please double-check the guest name provided. If they won't be joining you, click \"Remove\" to update your reservation."
+            
+            }
+            else{
+                partyInstructions.textContent =
+                    "If you have a guest joining you, please enter their full name. Leaving this field blank confirms that you will be attending without an additional guest."
+            }
+            
             show(partyInstructions);
 
-            if (hasGuest2) {
+            // =========================
+            // GUEST #2
+            // =========================
+
+            if (
+                guest.guest2 &&
+                guest.guest2.trim() !== ""
+            ) {
+
                 guest2Text.textContent =
-                    "Guest #2: " + guest.guest2;
+                    "Guest #2: " +
+                    guest.guest2;
+
                 show(guest2Text);
+                show(removeGuest2);
+                hide(guest1Input);
+
             } else {
+
                 hide(guest2Text);
+                hide(removeGuest2);
+                show(guest1Input);
             }
 
-            if (hasGuest3) {
-                guest3Text.textContent =
-                    "Guest #3: " + guest.guest3;
-                show(guest3Text);
+            // =========================
+            // GUEST #3
+            // =========================
+
+            if (
+                guest.seats >= 3
+            ) {
+
+                if (
+                    guest.guest3 &&
+                    guest.guest3.trim() !== ""
+                ) {
+
+                    guest3Text.textContent =
+                        "Guest #3: " +
+                        guest.guest3;
+
+                    show(guest3Text);
+                    show(removeGuest3);
+                    hide(guest2Input);
+
+                } else {
+
+                    hide(guest3Text);
+                    hide(removeGuest3);
+                    show(guest2Input);
+                }
+
             } else {
+
                 hide(guest3Text);
+                hide(removeGuest3);
+                hide(guest2Input);
             }
 
         } else {
@@ -875,11 +910,25 @@ searchButton.addEventListener(
             hidePartySection();
         }
 
-        updateStepNumbers();
-        return;
+        // =========================
+        // RSVP BUTTONS
+        // =========================
+
+        show(actionButtons);
+        show(confirmButton);
+        show(declineButton);
+
+        confirmButton.textContent =
+            "YES, I'll be there";
+
+        confirmButton.disabled = false;
+
+        declineButton.textContent =
+            "I can't make it";
+
+        declineButton.disabled = false;
     }
 );
-
 
 /* ---------------------------------------------
    CLEAR SEARCH AND RESET RESERVATION
@@ -939,7 +988,7 @@ confirmButton.addEventListener(
 
             rsvpError.textContent =
                 "PLEASE ENTER YOUR EMAIL ADDRESS";
-
+            
             show(rsvpError);
 
             return;
@@ -1288,7 +1337,7 @@ confirmButton.addEventListener(
         hide(declineButton);
 
         closeDeclineModal();
-
+        
         // =========================
         //  SEND EMAIL NOTIFICATIONS
         // =========================
@@ -2001,7 +2050,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 // galleryLightbox IDs are not present in this version.
                 const desktopImage = document.querySelectorAll(".gallery img")[index];
                 if (desktopImage) desktopImage.click();
-
             });
 
         });
