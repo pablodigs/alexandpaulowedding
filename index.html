@@ -803,9 +803,7 @@
                 <summary>When should I RSVP by?</summary>
                 <div class="faq-answer">
                     <p>
-                    We kindly ask that you submit your RSVP by <u>December 18, 2026.</u> <br>
-                    Final guest counts must be provided to our venue and suppliers shortly after this date, so any invitations without a response by then will be marked as unable to attend.
-                    <br>We hope you'll be celebrating with us, but we completely understand if you're unable to join.
+                    The RSVP deadline has now passed. If you still need to submit or change your response, please contact Alex &amp; Paulo directly on or before <u>January 5, 2027</u>. We will do our best to accommodate requests, but any changes will depend on our final arrangements with the venue and suppliers.
                 </p>
                 </div>
             </details>
@@ -931,6 +929,14 @@
 
             <p id="rsvpStatus"></p>
 
+            <p
+                id="rsvpDeadlineNotice"
+                class="small-text rsvp-deadline-notice hidden"
+                style="margin-top: 12px; line-height: 1.6;"
+            >
+                If you would like to submit or change your response, please contact Alex &amp; Paulo directly on or before January 5, 2027. We will let you know if the change can still be accommodated.
+            </p>
+
             <p id="emailConfirmationNotice" class="email-confirmation-notice hidden">
                 A confirmation email has been sent to your inbox.
                 If you don't see it within a few minutes, please check your Spam or Junk folder.
@@ -952,11 +958,12 @@
 
                 <span id="guest2Text"></span>
 
-                <!-- <button
+                <button
                     id="removeGuest2"
-                    class="remove-btn">
+                    class="remove-btn hidden"
+                    type="button">
                     Remove
-                </button> -->
+                </button>
 
             </div>
 
@@ -969,11 +976,12 @@
 
                 <span id="guest3Text"></span>
 
-                <!-- <button
+                <button
                     id="removeGuest3"
-                    class="remove-btn">
+                    class="remove-btn hidden"
+                    type="button">
                     Remove
-                </button> -->
+                </button>
 
             </div>
 
@@ -1005,15 +1013,16 @@
 
         </div>
 
-        <!-- ACTIONS -->
+        <!-- ACTIONS: retained in the DOM for the existing RSVP script,
+             but kept hidden now that the RSVP deadline has passed. -->
 
         <div id="actionButtons" class="action-buttons hidden">
 
-            <button id="confirmButton" class="primary-btn">
+            <button id="confirmButton" class="primary-btn" type="button">
                 YES, I'LL BE THERE
             </button>
 
-            <button id="declineButton" class="secondary-btn">
+            <button id="declineButton" class="secondary-btn" type="button">
                 I CAN'T MAKE IT
             </button>
 
